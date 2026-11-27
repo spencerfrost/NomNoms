@@ -28,6 +28,7 @@ export default function AddRecipePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createMode, setCreateMode] = useState<CreateMode>('select');
+  const [prefilled, setPrefilled] = useState(false);
 
   const [formData, setFormData] = useState<RecipeFormData>({
     title: '',
@@ -143,6 +144,7 @@ export default function AddRecipePage() {
     setIngredients(prefill.ingredients);
     setInstructions(prefill.instructions);
     setTags(prefill.tags);
+    setPrefilled(true);
     // Switch to manual mode to allow editing
     setCreateMode('manual');
   };
@@ -175,6 +177,7 @@ export default function AddRecipePage() {
       onBack={() => setCreateMode('select')}
       loading={loading}
       error={error}
+      prefilled={prefilled}
     >
       <RecipeBasicInfoForm
         formData={{

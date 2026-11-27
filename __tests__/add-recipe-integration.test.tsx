@@ -260,5 +260,16 @@ describe('AddRecipePage Integration', () => {
     expect(screen.getByDisplayValue('https://example.com/tikka')).toBeInTheDocument();
     expect(screen.getByLabelText(/private/i)).toBeChecked();
     expect(sessionStorage.getItem('nomnoms:imported-recipe')).toBeNull();
+    // Prefilled forms get a second save button at the top
+    expect(screen.getAllByRole('button', { name: 'Save Recipe' })).toHaveLength(2);
+  });
+
+  it('shows only the bottom save button when creating from scratch', async () => {
+    const user = userEvent.setup();
+    render(<AddRecipePage />);
+
+    await user.click(screen.getByText('Create from Scratch').closest('div')!);
+
+    expect(screen.getAllByRole('button', { name: 'Save Recipe' })).toHaveLength(1);
   });
 });

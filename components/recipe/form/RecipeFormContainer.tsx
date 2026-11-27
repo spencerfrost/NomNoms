@@ -15,6 +15,8 @@ interface RecipeFormContainerProps {
   isEditing?: boolean;
   /** Original recipe title for editing */
   recipeTitle?: string;
+  /** Whether the fields were prefilled (e.g. from a URL import); shows a save bar at the top */
+  prefilled?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export default function RecipeFormContainer({
   error = null,
   isEditing = false,
   recipeTitle,
+  prefilled = false,
 }: RecipeFormContainerProps) {
   return (
     <div className="container max-w-3xl mx-auto px-4 pt-10 pb-8 md:pt-8">
@@ -57,6 +60,17 @@ export default function RecipeFormContainer({
       )}
 
       <form onSubmit={onSubmit} className="space-y-6">
+        {prefilled && (
+          <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              We filled this in for you. Look it over, or save it as is.
+            </p>
+            <Button type="submit" disabled={loading} className="sm:shrink-0">
+              {loading ? 'Saving...' : 'Save Recipe'}
+            </Button>
+          </div>
+        )}
+
         {children}
 
         {/* Submit */}
