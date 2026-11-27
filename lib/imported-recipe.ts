@@ -162,17 +162,46 @@ export function takeStashedImportedRecipe(): ImportedRecipe | null {
     const raw = sessionStorage.getItem(STASH_KEY);
     if (!raw) return null;
     sessionStorage.removeItem(STASH_KEY);
-    const parsed = JSON.parse(raw) as ImportedRecipe;
-    if (
-      !parsed ||
-      typeof parsed.name !== 'string' ||
-      !Array.isArray(parsed.ingredients) ||
-      !Array.isArray(parsed.instructions) ||
-      !Array.isArray(parsed.tags)
-    ) {
-      return null;
-    }
-    return parsed;
+    return asImportedRecipe(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function asImportedRecipe(value: unknown): ImportedRecipe | null {
+  const r = value as ImportedRecipe | null;
+  if (
+    !r ||
+    typeof r.name !== 'string' ||
+    !Array.isArray(r.ingredients) ||
+    !Array.isArray(r.instructions) ||
+    !Array.isArray(r.tags)
+  ) {
+    return null;
+  }
+  return r;
+}
+
+// The bookmarklet's clip page parses the page it was sent, then opens the Discover preview
+// for that URL. The preview uses this instead of fetching (the site may block our server).
+// Kept for the tab's session so reopening the preview doesn't refetch either.
+const CLIP_KEY = 'nomnoms:clipped-recipe';
+
+export function stashClippedRecipe(url: string, recipe: ImportedRecipe): void {
+  try {
+    sessionStorage.setItem(CLIP_KEY, JSON.stringify({ url, recipe }));
+  } catch {
+    // Storage full or disabled: the preview falls back to fetching the URL.
+  }
+}
+
+/** The recipe the bookmarklet clipped from `url` in this tab, if any. */
+export function clippedRecipeFor(url: string): ImportedRecipe | null {
+  try {
+    const raw = sessionStorage.getItem(CLIP_KEY);
+    if (!raw) return null;
+    const stashed = JSON.parse(raw) as { url?: unknown; recipe?: unknown };
+    return stashed?.url === url ? asImportedRecipe(stashed.recipe) : null;
   } catch {
     return null;
   }

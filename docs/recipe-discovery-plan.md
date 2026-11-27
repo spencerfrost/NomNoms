@@ -69,11 +69,10 @@ Paprika is native and embeds a real web view. A web app can only embed other sit
 
 ### Clipper
 
-- **Bookmarklet:** Discover shows a draggable link built from `window.location.origin`:
-  `javascript:location.href='<origin>/discover?url='+encodeURIComponent(location.href)`
+- **Bookmarklet** (`lib/bookmarklet.ts`, shown by `ClipperHelp` on Discover with a copy button for iOS): it sends the page itself, not just its URL, because many recipe sites (Allrecipes, Serious Eats, Food Network, Budget Bytes, ...) answer server-side fetches with 402/403. It opens `/discover/clip` in a new tab and `postMessage`s it the page's HTML (scripts, styles and SVGs stripped; JSON-LD kept). The clip page posts `{ url, html }` to `POST /api/recipes/import`, which parses without fetching, stashes the result in sessionStorage keyed by URL, and opens `/discover?url=`. The preview reads that stash before fetching. `/add/clip` re-exports the clip page for bookmarklets installed before it moved.
 - **Share target (Android):** add `share_target` to `public/site.webmanifest` with `action: "/discover"`, `method: "GET"` and params `title`, `text`, `url`. Android often puts the link in `text`, so Discover extracts the first URL from `text` when `url` is empty.
 - Fill in the manifest's empty `name` and `short_name` at the same time; the share target only appears once the app is installed.
-- iOS Safari does not support web share targets. On iPhone the path is copy link, then paste into Discover.
+- iOS Safari does not support web share targets. On iPhone the paths are the bookmarklet (pasted in as a bookmark's address) or copy link, then paste into Discover.
 
 ## Phases
 

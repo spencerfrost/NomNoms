@@ -15,6 +15,7 @@ import { formatAmountRange } from '@/lib/amount-utils';
 import { shouldSkipOptimization } from '@/lib/image-hosts';
 import {
   formatMinutes,
+  clippedRecipeFor,
   formatServings,
   importedRecipeToPayload,
   stashImportedRecipe,
@@ -51,7 +52,8 @@ function OpenOriginal({ url }: { url: string }) {
 export default function RecipePreview({ url, savedSlug, onSaved }: RecipePreviewProps) {
   const { data: recipe, error, isLoading } = useSWR<ImportedRecipe>(
     ['discover-preview', url],
-    () => importRecipe(url),
+    // A page sent by the bookmarklet is already parsed; don't fetch it (the site may block us).
+    async () => clippedRecipeFor(url) ?? importRecipe(url),
     PREVIEW_SWR_OPTIONS
   );
   const site = sourceHost(url) ?? url;
@@ -86,10 +88,10 @@ export default function RecipePreview({ url, savedSlug, onSaved }: RecipePreview
               </p>
               {(error as { code?: unknown } | undefined)?.code === 'blocked' && (
                 <p className="text-sm mt-1">
-                  <Link href="/bookmarklet" className="underline font-medium">
+                  Open the original and click your Save to NomNoms bookmarklet there.{' '}
+                  <Link href="/discover" className="underline font-medium">
                     Get the bookmarklet
                   </Link>
-                  , then open the original and click it there.
                 </p>
               )}
             </div>

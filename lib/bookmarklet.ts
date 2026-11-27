@@ -1,7 +1,7 @@
 /**
  * The "Save to NomNoms" bookmarklet, for sites that block server-side imports.
  *
- * It runs on the recipe page, opens `/add/clip` in a new tab, waits for that tab to say
+ * It runs on the recipe page, opens `/discover/clip` in a new tab, waits for that tab to say
  * it's ready, and posts it the page's HTML (minus scripts, styles and other bulk; JSON-LD
  * is kept). The site only ever sees the user's own browser. Client-safe.
  *
@@ -9,7 +9,7 @@
  *   clip tab -> opener: { type: CLIP_READY }                    (targetOrigin '*')
  *   opener -> clip tab: { type: CLIP_PAGE, url, html }          (targetOrigin = our origin)
  */
-export const CLIP_PATH = '/add/clip';
+export const CLIP_PATH = '/discover/clip';
 export const CLIP_READY = 'nomnoms:clip-ready';
 export const CLIP_PAGE = 'nomnoms:clip-page';
 

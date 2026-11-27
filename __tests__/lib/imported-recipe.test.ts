@@ -1,7 +1,9 @@
 import {
+  clippedRecipeFor,
   formatMinutes,
   importedRecipeToForm,
   importedRecipeToPayload,
+  stashClippedRecipe,
   stashImportedRecipe,
   takeStashedImportedRecipe,
 } from '@/lib/imported-recipe';
@@ -129,5 +131,23 @@ describe('stash', () => {
     expect(takeStashedImportedRecipe()).toBeNull();
     sessionStorage.setItem('nomnoms:imported-recipe', 'not json');
     expect(takeStashedImportedRecipe()).toBeNull();
+  });
+});
+
+describe('clip stash', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('returns the clipped recipe only for its own URL, and keeps it', () => {
+    stashClippedRecipe('https://example.com/tikka', imported);
+    expect(clippedRecipeFor('https://example.com/other')).toBeNull();
+    expect(clippedRecipeFor('https://example.com/tikka')).toEqual(imported);
+    expect(clippedRecipeFor('https://example.com/tikka')).toEqual(imported);
+  });
+
+  it('ignores junk in storage', () => {
+    sessionStorage.setItem('nomnoms:clipped-recipe', '{"url":"https://example.com/tikka","recipe":{"name":1}}');
+    expect(clippedRecipeFor('https://example.com/tikka')).toBeNull();
+    sessionStorage.setItem('nomnoms:clipped-recipe', 'not json');
+    expect(clippedRecipeFor('https://example.com/tikka')).toBeNull();
   });
 });

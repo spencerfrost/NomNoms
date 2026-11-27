@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import DiscoverClient from '@/components/discover/DiscoverClient';
 import { ApiError, importRecipe, saveRecipe, searchRecipes } from '@/lib/client-recipes';
 import type { ImportedRecipe } from '@/lib/recipe-import-utils';
+import { bookmarkletHref } from '@/lib/bookmarklet';
+import { stashClippedRecipe } from '@/lib/imported-recipe';
 
 jest.mock('@/lib/client-recipes', () => ({
   ...jest.requireActual('@/lib/client-recipes'),
@@ -151,6 +153,25 @@ describe('Discover preview', () => {
     );
     expect(screen.queryByRole('button', { name: /^save$/i })).not.toBeInTheDocument();
   });
+
+  it('points blocked imports at the bookmarklet', async () => {
+    mockImport.mockRejectedValue(new ApiError('This website blocks imports.', 502, 'blocked'));
+    renderDiscover({ url: 'https://example.com/blog' });
+
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByRole('link', { name: /get the bookmarklet/i })).toHaveAttribute(
+      'href',
+      '/discover'
+    );
+  });
+
+  it('shows a recipe the bookmarklet clipped without fetching the page', async () => {
+    stashClippedRecipe('https://example.com/tikka', recipe);
+    renderDiscover({ url: 'https://example.com/tikka' });
+
+    expect(await screen.findByRole('heading', { name: 'Chicken Tikka Masala' })).toBeInTheDocument();
+    expect(mockImport).not.toHaveBeenCalled();
+  });
 });
 
 describe('Discover search', () => {
@@ -237,8 +258,7 @@ describe('Discover search', () => {
   it('sets the bookmarklet code after mount', () => {
     renderDiscover({});
     const link = screen.getByTitle('Drag to your bookmarks bar');
-    expect(link.getAttribute('href')).toBe(
-      `javascript:location.href='${window.location.origin}/discover?url='+encodeURIComponent(location.href)`
-    );
+    // The full bookmarklet behavior is covered in __tests__/lib/bookmarklet.test.ts.
+    expect(link.getAttribute('href')).toBe(bookmarkletHref(window.location.origin));
   });
 });

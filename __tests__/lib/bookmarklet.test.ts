@@ -45,7 +45,7 @@ describe('bookmarklet', () => {
 
   it('opens the clip page and sends a trimmed copy of the page once it is ready', () => {
     new Function(bookmarkletSource(ORIGIN))();
-    expect(window.open).toHaveBeenCalledWith(`${ORIGIN}/add/clip`, '_blank');
+    expect(window.open).toHaveBeenCalledWith(`${ORIGIN}/discover/clip`, '_blank');
     expect(postMessage).not.toHaveBeenCalled();
 
     ready();

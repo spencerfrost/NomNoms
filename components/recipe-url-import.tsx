@@ -281,7 +281,7 @@ export default function RecipeUrlImport({ onImported, onCancel }: RecipeUrlImpor
               {blocked && (
                 <>
                   {' '}
-                  <Link href="/bookmarklet" className="underline font-medium">
+                  <Link href="/discover" className="underline font-medium">
                     Get the bookmarklet
                   </Link>
                 </>
@@ -311,7 +311,7 @@ export default function RecipeUrlImport({ onImported, onCancel }: RecipeUrlImpor
           <p>
             like BBC Good Food, RecipeTin Eats, Bon Appétit and King Arthur. Some sites (Allrecipes,
             Serious Eats, Food Network and others) block imports from our server; for those, use the{' '}
-            <Link href="/bookmarklet" className="underline">
+            <Link href="/discover" className="underline">
               Save to NomNoms bookmarklet
             </Link>
             .
