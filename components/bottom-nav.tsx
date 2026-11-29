@@ -6,12 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { LayoutGrid, Plus, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { toggleViewportDebug } from '@/components/viewport-debug';
 
-/**
- * Phone navigation: a tab bar pinned to the bottom of the screen. Hidden from `md` up,
- * where the page header carries the same links. The root layout pads the body so page
- * content never ends underneath it.
- */
 /**
  * iOS 26 bug workaround: after the on-screen keyboard closes, iOS can leave the visual
  * viewport offset from the layout viewport (`visualViewport.offsetTop` stays non-zero),
@@ -82,9 +78,25 @@ function usePinToVisualViewport(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/**
+ * Phone navigation: a tab bar pinned to the bottom of the screen. Hidden from `md` up,
+ * where the page header carries the same links. The root layout pads the body so page
+ * content never ends underneath it.
+ */
 export default function BottomNav() {
   const navRef = useRef<HTMLElement>(null);
   usePinToVisualViewport(navRef);
+  // Five quick taps on Recipes toggle the viewport readout (temporary, for the iOS
+  // keyboard bug; the home-screen app has no address bar to pass a debug flag).
+  const taps = useRef<number[]>([]);
+  const countTap = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter(t => now - t < 2000), now];
+    if (taps.current.length >= 5) {
+      taps.current = [];
+      toggleViewportDebug();
+    }
+  };
   const pathname = usePathname() ?? '/';
   const { data: session } = useSession();
 
@@ -106,7 +118,12 @@ export default function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 flex transform-gpu items-center justify-between rounded-t-[28px] bg-card px-7 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <Link href="/" aria-current={onRecipes ? 'page' : undefined} className={tab(onRecipes)}>
+      <Link
+        href="/"
+        onClick={countTap}
+        aria-current={onRecipes ? 'page' : undefined}
+        className={tab(onRecipes)}
+      >
         <LayoutGrid className="size-6" aria-hidden="true" />
         Recipes
       </Link>

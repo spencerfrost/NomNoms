@@ -5,6 +5,7 @@ import AuthProvider from '@/components/auth-provider';
 import BottomNav from '@/components/bottom-nav';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
+import ViewportDebug from '@/components/viewport-debug';
 import { env } from '@/lib/env';
 import { SITE_DESCRIPTION, SITE_NAME, siteOpenGraph } from '@/lib/site-metadata';
 
@@ -110,6 +111,7 @@ export default function RootLayout({
           <AuthProvider>
             {children}
             <BottomNav />
+            <ViewportDebug />
           </AuthProvider>
         </ThemeProvider>
         <Toaster />
