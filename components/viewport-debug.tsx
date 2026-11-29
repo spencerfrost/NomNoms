@@ -40,7 +40,7 @@ function read(): Reading {
     scrollY: Math.round(window.scrollY),
     navTop: rect ? Math.round(rect.top) : 'n/a',
     navBottom: rect ? Math.round(rect.bottom) : 'n/a',
-    navShift: nav?.style.transform || 'none',
+    resets: (window as Window & { __nnViewportResets?: number }).__nnViewportResets ?? 0,
     safeTopBottom: insets,
     standalone: String(
       window.matchMedia('(display-mode: standalone)').matches ||

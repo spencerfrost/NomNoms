@@ -10,20 +10,19 @@ import { toggleViewportDebug } from '@/components/viewport-debug';
 
 /**
  * iOS 26 bug workaround: after the on-screen keyboard closes, iOS can leave the visual
- * viewport offset from the layout viewport (`visualViewport.offsetTop` stays non-zero),
- * so `position: fixed; bottom: 0` ends up that far above the screen edge until a reload.
- * Measure where the screen's bottom actually is and translate the nav onto it. While a
- * text field has focus the keyboard is up, so leave the nav where iOS puts it (behind the
- * keyboard) rather than riding on top of it.
+ * viewport shrunk and offset (e.g. height 780 at offsetTop 68 inside an 848px layout
+ * viewport). Fixed elements then pin to that shrunken box's bottom, and anything moved
+ * below it is clipped, so the nav can't simply be translated back down. Scrolling to the
+ * top resets iOS's state, so once the keyboard has closed, jump to the top and straight
+ * back. One attempt per keyboard close, so it can't loop if iOS ignores it.
  */
-function usePinToVisualViewport(ref: React.RefObject<HTMLElement | null>) {
+function useResetViewportAfterKeyboard() {
   useEffect(() => {
     const vv = window.visualViewport;
-    const el = ref.current;
-    if (!vv || !el) return;
+    if (!vv) return;
 
-    let offset = 0;
-    let frame = 0;
+    let pending = false;
+    const timers: number[] = [];
 
     const editing = () => {
       const active = document.activeElement as HTMLElement | null;
@@ -35,48 +34,40 @@ function usePinToVisualViewport(ref: React.RefObject<HTMLElement | null>) {
           active.isContentEditable)
       );
     };
+    // Pinch-zoom legitimately shrinks the visual viewport; only act at scale 1.
+    const stuck = () =>
+      Math.abs(vv.scale - 1) < 0.01 &&
+      (vv.height < window.innerHeight - 1 || vv.offsetTop > 1);
 
-    const update = () => {
-      frame = 0;
-      // Where the nav's bottom would be without our correction, in layout-viewport px.
-      const naturalBottom = el.getBoundingClientRect().bottom - offset;
-      const screenBottom = vv.offsetTop + vv.height;
-      // Hidden from md up (display: none), where there's nothing to correct. Not
-      // offsetParent: that's always null for position: fixed elements.
-      const hidden = getComputedStyle(el).display === 'none';
-      const next = hidden || editing() ? 0 : Math.round(screenBottom - naturalBottom);
-      const clamped = Math.abs(next) < 1 ? 0 : next;
-      if (clamped !== offset) {
-        offset = clamped;
-        el.style.transform = offset ? `translate3d(0, ${offset}px, 0)` : '';
-      }
+    const check = () => {
+      if (!pending || editing() || !stuck()) return;
+      pending = false;
+      const x = window.scrollX;
+      const y = window.scrollY;
+      window.scrollTo(x, 0);
+      requestAnimationFrame(() => {
+        window.scrollTo(x, y);
+        const w = window as Window & { __nnViewportResets?: number };
+        w.__nnViewportResets = (w.__nnViewportResets ?? 0) + 1;
+      });
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    // The keyboard closing can land after focusout, so check again once it has settled.
-    const afterBlur = () => {
-      schedule();
-      window.setTimeout(schedule, 300);
+    // The keyboard finishes closing after focusout; check as it settles.
+    const onFocusOut = () => {
+      pending = true;
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      timers.push(window.setTimeout(check, 350), window.setTimeout(check, 800));
+      timers.push(window.setTimeout(() => (pending = false), 1500));
     };
 
-    vv.addEventListener('resize', schedule);
-    vv.addEventListener('scroll', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    document.addEventListener('focusin', schedule);
-    document.addEventListener('focusout', afterBlur);
-    schedule();
-
+    document.addEventListener('focusout', onFocusOut);
+    vv.addEventListener('resize', check);
     return () => {
-      cancelAnimationFrame(frame);
-      vv.removeEventListener('resize', schedule);
-      vv.removeEventListener('scroll', schedule);
-      window.removeEventListener('scroll', schedule);
-      document.removeEventListener('focusin', schedule);
-      document.removeEventListener('focusout', afterBlur);
-      el.style.transform = '';
+      timers.forEach(clearTimeout);
+      document.removeEventListener('focusout', onFocusOut);
+      vv.removeEventListener('resize', check);
     };
-  }, [ref]);
+  }, []);
 }
 
 /**
@@ -85,8 +76,7 @@ function usePinToVisualViewport(ref: React.RefObject<HTMLElement | null>) {
  * content never ends underneath it.
  */
 export default function BottomNav() {
-  const navRef = useRef<HTMLElement>(null);
-  usePinToVisualViewport(navRef);
+  useResetViewportAfterKeyboard();
   // Five quick taps on Recipes toggle the viewport readout (temporary, for the iOS
   // keyboard bug; the home-screen app has no address bar to pass a debug flag).
   const taps = useRef<number[]>([]);
@@ -115,7 +105,6 @@ export default function BottomNav() {
 
   return (
     <nav
-      ref={navRef}
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 flex transform-gpu items-center justify-between rounded-t-[28px] bg-card px-7 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
