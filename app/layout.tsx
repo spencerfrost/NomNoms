@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Bagel_Fat_One, Onest } from 'next/font/google';
 import './globals.css';
 import AuthProvider from '@/components/auth-provider';
@@ -56,6 +56,16 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/site.webmanifest',
+};
+
+// viewport-fit=cover lets the page span the whole screen on iOS. Without it, the
+// home-screen app pins `bottom: 0` above the home indicator while scrolled content still
+// shows below it, and env(safe-area-inset-*) resolves to 0. Elements pinned to an edge
+// pad themselves with those insets (see BottomNav and CookMode).
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({

@@ -95,7 +95,7 @@ export function CookMode({ title, steps, ingredients, multiplier, onClose }: Coo
       tabIndex={-1}
       className="fixed inset-0 z-50 flex flex-col bg-background outline-none"
     >
-      <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto px-4 pt-10 pb-4 md:pt-8">
+      <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto px-4 pt-[max(2.5rem,calc(env(safe-area-inset-top)+0.5rem))] pb-4 md:pt-8">
         <div className="flex items-center justify-between gap-3">
           <Button
             variant="ghost"
