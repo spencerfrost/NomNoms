@@ -48,7 +48,7 @@ export default async function ProfilePage() {
         </div>
       </PageHeader>
 
-      <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Profile Information */}
         <div className="lg:col-span-1">
           <div className="sticky top-8">

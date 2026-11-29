@@ -114,7 +114,7 @@ export default function UserRecipesList({ recipes }: UserRecipesListProps) {
         </Button>
       </div>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {recipes.map(recipe => (
           <Card key={recipe.id} className="p-4">
             <div className="flex items-start justify-between">
@@ -160,8 +160,10 @@ export default function UserRecipesList({ recipes }: UserRecipesListProps) {
                 {recipe.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {recipe.tags.slice(0, 3).map(tag => (
-                      <Badge key={tag} variant="outline" className="text-xs">
-                        {tag}
+                      // Imported tags can be long keyword lists; truncate so one badge
+                      // can't widen the card (and with it the page) on a phone.
+                      <Badge key={tag} variant="outline" className="max-w-full text-xs">
+                        <span className="truncate">{tag}</span>
                       </Badge>
                     ))}
                     {recipe.tags.length > 3 && (

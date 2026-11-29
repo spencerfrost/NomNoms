@@ -56,6 +56,14 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/site.webmanifest',
+  // iOS home-screen app: without black-translucent, iOS 26 sizes the viewport short by
+  // the status bar height while still drawing the page under it, so the fixed bottom
+  // nav floats that far above the screen edge. Works together with viewport-fit=cover.
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: 'black-translucent',
+  },
 };
 
 // viewport-fit=cover lets the page span the whole screen on iOS. Without it, the
