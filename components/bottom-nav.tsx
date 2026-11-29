@@ -41,8 +41,9 @@ function usePinToVisualViewport(ref: React.RefObject<HTMLElement | null>) {
       // Where the nav's bottom would be without our correction, in layout-viewport px.
       const naturalBottom = el.getBoundingClientRect().bottom - offset;
       const screenBottom = vv.offsetTop + vv.height;
-      // Hidden from md up (display: none), where there's nothing to correct.
-      const hidden = el.offsetParent === null;
+      // Hidden from md up (display: none), where there's nothing to correct. Not
+      // offsetParent: that's always null for position: fixed elements.
+      const hidden = getComputedStyle(el).display === 'none';
       const next = hidden || editing() ? 0 : Math.round(screenBottom - naturalBottom);
       const clamped = Math.abs(next) < 1 ? 0 : next;
       if (clamped !== offset) {
