@@ -52,10 +52,16 @@ export function ShareButton({ slug, title, isPrivate = false }: ShareButtonProps
   };
 
   return (
-    <Button variant="ghost" className="bg-card hover:bg-card/70" onClick={handleShare}>
-      <Share2 className="size-5" />
-      {/* Icon-only on narrow screens, where the header also holds Back and Edit. */}
-      <span className="sr-only sm:not-sr-only">Share</span>
+    <Button
+      variant="ghost"
+      size="icon"
+      // Matches the height of the large "Start cooking" button it sits beside.
+      className="size-14 bg-card hover:bg-card/70"
+      onClick={handleShare}
+      aria-label="Share recipe"
+      title="Share recipe"
+    >
+      <Share2 className="size-6" />
     </Button>
   );
 }

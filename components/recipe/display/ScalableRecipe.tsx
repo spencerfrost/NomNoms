@@ -21,6 +21,8 @@ interface ScalableRecipeProps {
   /** Server-rendered pieces that don't depend on the multiplier. */
   image: ReactNode;
   instructions: ReactNode;
+  /** Shown beside the "Start cooking" button. */
+  share?: ReactNode;
 }
 
 /**
@@ -33,6 +35,7 @@ export function ScalableRecipe({
   steps,
   image,
   instructions,
+  share,
   ...header
 }: ScalableRecipeProps) {
   const [multiplier, setMultiplier] = useState(1);
@@ -47,11 +50,16 @@ export function ScalableRecipe({
         <div className="lg:col-span-1">{image}</div>
       </div>
 
-      {steps.length > 0 && (
-        <Button size="lg" onClick={() => setCooking(true)} className="mb-5 w-full md:w-auto">
-          <ChefHat className="size-5" />
-          Start cooking
-        </Button>
+      {(steps.length > 0 || share) && (
+        <div className="mb-5 flex items-center gap-3">
+          {steps.length > 0 && (
+            <Button size="lg" onClick={() => setCooking(true)} className="flex-1 md:flex-none">
+              <ChefHat className="size-5" />
+              Start cooking
+            </Button>
+          )}
+          {share}
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
