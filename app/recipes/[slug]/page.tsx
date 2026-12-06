@@ -97,21 +97,14 @@ export default async function RecipePage({ params }: Props) {
             </Button>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <ShareButton
-              slug={recipe.slug}
-              title={recipe.title}
-              isPrivate={recipe.visibility === 'private'}
-            />
-            {canEdit && (
-              <Link href={`/recipes/${encodeURIComponent(recipe.slug)}/edit`}>
-                <Button variant="ghost" className="bg-card hover:bg-card/70">
-                  <Edit className="size-5" />
-                  Edit Recipe
-                </Button>
-              </Link>
-            )}
-          </div>
+          {canEdit && (
+            <Link href={`/recipes/${encodeURIComponent(recipe.slug)}/edit`}>
+              <Button variant="ghost" className="bg-card hover:bg-card/70">
+                <Edit className="size-5" />
+                Edit Recipe
+              </Button>
+            </Link>
+          )}
         </div>
       </PageHeader>
 
@@ -133,6 +126,13 @@ export default async function RecipePage({ params }: Props) {
           />
         }
         instructions={<RecipeInstructionsList instructions={recipe.instructions} />}
+        share={
+          <ShareButton
+            slug={recipe.slug}
+            title={recipe.title}
+            isPrivate={recipe.visibility === 'private'}
+          />
+        }
       />
 
       {recipe.sourceUrl && sourceSite && (
